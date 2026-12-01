@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches pluginVersion
+        run: |
+          version="$(grep '^pluginVersion=' gradle.properties | cut -d= -f2)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pluginVersion $version"
+            exit 1
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # Tests that need moon print SKIPPED and pass without it, so it must be installed.
+      # This is the official installer. It installs the latest MoonBit.
+      - name: Install MoonBit
+        shell: bash
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Check MoonBit is installed
+        run: |
+          moon version
+          test -d "$HOME/.moon/lib/core"
+
+      - name: Test, verify and build
+        run: ./gradlew test verifyPlugin buildPlugin -PmoonbitCorpus="$HOME/.moon/lib/core"
+
+      - name: Sign plugin
+        env:
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+        run: ./gradlew signPlugin
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: MoonBit Unofficial ${{ github.ref_name }}
+          generate_release_notes: true
+          files: build/distributions/*-signed.zip
+          fail_on_unmatched_files: true
+
+      # Set the repository variable PUBLISH_TO_MARKETPLACE to true after the first manual upload.
+      - name: Publish to JetBrains Marketplace
+        if: vars.PUBLISH_TO_MARKETPLACE == 'true'
+        env:
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        run: ./gradlew publishPlugin

@@ -1,0 +1,117 @@
+<idea-plugin>
+    <id>com.qbyteconsulting.moonbit</id>
+    <name>MoonBit Unofficial</name>
+    <vendor>Qbyte Consulting</vendor>
+    <description><![CDATA[
+        <p>Language support for <a href="https://www.moonbitlang.com">MoonBit</a>. This is an unofficial community plugin.</p>
+        <ul>
+            <li>Highlighting, parsing, structural syntax checks, folding, brace matching and structure view</li>
+            <li>Compiler errors, warnings, quick fixes, completion, hover, navigation and rename through
+                <code>moon-lsp</code></li>
+            <li>Run configurations, gutter run icons and a test results tree</li>
+            <li>New Project wizard, based on <code>moon new</code></li>
+            <li>Reformat Code with <code>moonfmt</code></li>
+            <li>Toolchain settings under Languages &amp; Frameworks | MoonBit</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.lsp</depends>
+
+    <dependencies>
+        <module name="intellij.platform.smRunner"/>
+        <module name="intellij.platform.testRunner"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="MoonBit" language="MoonBit" extensions="mbt;mbtp;mbtx"
+                  implementationClass="dev.moonbit.intellij.lang.MoonBitFileType" fieldName="INSTANCE"/>
+        <fileType name="MoonBit Interface" language="MoonBitInterface" extensions="mbti"
+                  implementationClass="dev.moonbit.intellij.lang.MoonBitInterfaceFileType" fieldName="INSTANCE"/>
+        <fileType name="MoonBit Config" language="MoonBitConfig" fileNames="moon.pkg;moon.mod;moon.work"
+                  implementationClass="dev.moonbit.intellij.lang.MoonBitConfigFileType" fieldName="INSTANCE"/>
+
+        <lang.parserDefinition language="MoonBit"
+                               implementationClass="dev.moonbit.intellij.lang.MoonBitParserDefinition"/>
+        <lang.parserDefinition language="MoonBitInterface"
+                               implementationClass="dev.moonbit.intellij.lang.MoonBitInterfaceParserDefinition"/>
+        <lang.parserDefinition language="MoonBitConfig"
+                               implementationClass="dev.moonbit.intellij.lang.MoonBitConfigParserDefinition"/>
+
+        <lang.syntaxHighlighterFactory language="MoonBit"
+            implementationClass="dev.moonbit.intellij.highlight.MoonBitSyntaxHighlighterFactory"/>
+        <lang.syntaxHighlighterFactory language="MoonBitInterface"
+            implementationClass="dev.moonbit.intellij.highlight.MoonBitSyntaxHighlighterFactory"/>
+        <lang.syntaxHighlighterFactory language="MoonBitConfig"
+            implementationClass="dev.moonbit.intellij.highlight.MoonBitSyntaxHighlighterFactory"/>
+        <annotator language="MoonBit" implementationClass="dev.moonbit.intellij.highlight.MoonBitAnnotator"/>
+        <annotator language="MoonBitInterface" implementationClass="dev.moonbit.intellij.highlight.MoonBitAnnotator"/>
+        <externalAnnotator language="MoonBitConfig"
+                           implementationClass="dev.moonbit.intellij.config.MoonConfigAnnotator"/>
+        <colorSettingsPage implementation="dev.moonbit.intellij.highlight.MoonBitColorSettingsPage"/>
+
+        <lang.braceMatcher language="MoonBit" implementationClass="dev.moonbit.intellij.editor.MoonBitBraceMatcher"/>
+        <lang.braceMatcher language="MoonBitInterface"
+                           implementationClass="dev.moonbit.intellij.editor.MoonBitBraceMatcher"/>
+        <lang.braceMatcher language="MoonBitConfig"
+                           implementationClass="dev.moonbit.intellij.editor.MoonBitBraceMatcher"/>
+        <lang.quoteHandler language="MoonBit" implementationClass="dev.moonbit.intellij.editor.MoonBitQuoteHandler"/>
+        <lang.quoteHandler language="MoonBitConfig"
+                           implementationClass="dev.moonbit.intellij.editor.MoonBitQuoteHandler"/>
+        <lang.commenter language="MoonBit" implementationClass="dev.moonbit.intellij.editor.MoonBitCommenter"/>
+        <lang.commenter language="MoonBitInterface"
+                        implementationClass="dev.moonbit.intellij.editor.MoonBitCommenter"/>
+        <lang.commenter language="MoonBitConfig" implementationClass="dev.moonbit.intellij.editor.MoonBitCommenter"/>
+        <lang.foldingBuilder language="MoonBit"
+                             implementationClass="dev.moonbit.intellij.editor.MoonBitFoldingBuilder"/>
+        <lang.foldingBuilder language="MoonBitInterface"
+                             implementationClass="dev.moonbit.intellij.editor.MoonBitFoldingBuilder"/>
+        <lang.foldingBuilder language="MoonBitConfig"
+                             implementationClass="dev.moonbit.intellij.editor.MoonBitFoldingBuilder"/>
+        <lang.psiStructureViewFactory language="MoonBit"
+            implementationClass="dev.moonbit.intellij.editor.MoonBitStructureViewFactory"/>
+        <lang.psiStructureViewFactory language="MoonBitInterface"
+            implementationClass="dev.moonbit.intellij.editor.MoonBitStructureViewFactory"/>
+
+        <lang.smartEnterProcessor language="MoonBit"
+            implementationClass="dev.moonbit.intellij.editor.MoonBitSmartEnterProcessor"/>
+
+        <highlightUsagesHandlerFactory
+            implementation="dev.moonbit.intellij.lsp.MoonBitHighlightUsagesHandlerFactory"/>
+        <editorNotificationProvider implementation="dev.moonbit.intellij.editor.MoonBitToolchainBanner"/>
+        <formattingService implementation="dev.moonbit.intellij.format.MoonBitFormattingService"/>
+        <notificationGroup id="MoonBit" displayType="BALLOON"/>
+
+        <!-- Settings | Languages & Frameworks | MoonBit -->
+        <applicationConfigurable parentId="language" id="com.qbyteconsulting.moonbit.settings" displayName="MoonBit"
+                                 instance="dev.moonbit.intellij.settings.MoonBitConfigurable"/>
+
+        <!-- Running and testing with moon -->
+        <configurationType implementation="dev.moonbit.intellij.run.MoonBitRunConfigurationType"/>
+        <runConfigurationProducer implementation="dev.moonbit.intellij.run.MoonBitRunConfigurationProducer"/>
+        <runLineMarkerContributor language="MoonBit"
+            implementationClass="dev.moonbit.intellij.run.MoonBitRunLineMarkerContributor"/>
+
+        <!-- File | New | Project -->
+        <newProjectWizard.languageGenerator
+            implementation="dev.moonbit.intellij.project.MoonBitNewProjectWizard"/>
+
+        <internalFileTemplate name="MoonBit File"/>
+        <internalFileTemplate name="MoonBit Test"/>
+
+        <platform.lsp.integrationProvider
+            implementation="dev.moonbit.intellij.lsp.MoonBitLspIntegrationProvider"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="dev.moonbit.intellij.config.MoonConfigSaveListener"
+                  topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+    <actions>
+        <action id="com.qbyteconsulting.moonbit.NewFile" class="dev.moonbit.intellij.actions.NewMoonBitFileAction">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFile"/>
+        </action>
+    </actions>
+</idea-plugin>

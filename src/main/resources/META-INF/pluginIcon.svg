@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- Original artwork for this plugin: the initials "MB", drawn as shapes so no font is needed. -->
+  <rect x="2" y="2" width="36" height="36" rx="8" fill="#B92381"/>
+  <g fill="#FFFFFF" transform="translate(-0.3 0)">
+    <path d="M6 28 V12 H10.2 L13.5 19 L16.8 12 H21 V28 H17.5 V18.5 L14.9 24 H12.1 L9.5 18.5 V28 Z"/>
+    <path fill-rule="evenodd" d="M23.5 12 H29.5 C32.3 12 34 13.6 34 16 C34 17.6 33.2 18.8 31.9 19.4
+        C33.6 20 34.6 21.4 34.6 23.5 C34.6 26.3 32.7 28 29.8 28 H23.5 Z
+        M27 15 V18.4 H29.2 C30.3 18.4 31 17.8 31 16.7 C31 15.6 30.3 15 29.2 15 Z
+        M27 21.2 V25 H29.5 C30.8 25 31.5 24.3 31.5 23.1 C31.5 21.9 30.8 21.2 29.5 21.2 Z"/>
+  </g>
+</svg>
